@@ -12,14 +12,18 @@
 
 .head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .back-dashboard{white-space:nowrap}
-#mobileHome{display:none}
 .font-scale-control{display:flex;align-items:center;gap:10px;min-width:175px}
 .font-scale-control input{width:140px;margin:0}
 .font-scale-control b{min-width:38px;text-align:left;color:var(--accent);font-size:12px}
 @media(max-width:680px){
-  #mobileHome{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;background:var(--accent);border:1px solid var(--accent);color:#fff;border-radius:10px;padding:8px 11px;font-size:12px;font-weight:800;box-shadow:0 4px 12px #0002}
   .head-actions{width:100%;justify-content:flex-start}
   .head{flex-wrap:wrap}
   .font-scale-control{min-width:0}
   .font-scale-control input{width:112px}
 }
+
+/* SQ Planner top-bar wordmark */
+.top-brand{display:flex;align-items:baseline;gap:8px;direction:ltr;white-space:nowrap;line-height:1;text-shadow:0 1px 0 #00000012,0 3px 8px #00000012}
+.top-brand strong{font:800 22px 'DM Sans',sans-serif;letter-spacing:-1.2px;color:var(--accent);text-shadow:0 2px 0 #00000012,0 4px 10px #c9796440}
+.top-brand span{font:800 17px 'DM Sans',sans-serif;letter-spacing:2.1px;color:var(--text);text-shadow:0 2px 7px #00000012}
+@media(max-width:680px){.top-brand{margin-left:auto;gap:6px}.top-brand strong{font-size:20px}.top-brand span{font-size:15px;letter-spacing:1.7px}}
