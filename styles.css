@@ -184,9 +184,24 @@
  .performance-grid{display:none}
  .performance-mobile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  .performance-chart-card{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:13px 7px 11px;background:var(--bg);border:1px solid var(--line);border-radius:15px;text-align:center}
- .performance-donut{width:82px;height:82px;display:grid;place-items:center;position:relative;border-radius:50%;background:conic-gradient(var(--accent) var(--chart-progress),var(--soft) 0);isolation:isolate}
- .performance-donut:before{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--surface);z-index:0}
- .performance-donut span{position:relative;z-index:1;font:800 22px 'DM Sans',Vazirmatn,sans-serif;color:var(--text);font-variant-numeric:tabular-nums}
+ .performance-chart-card .performance-donut{width:82px!important;height:82px!important;min-width:82px;min-height:82px;aspect-ratio:1/1;flex:0 0 82px;box-sizing:border-box;display:grid;place-items:center;position:relative;border-radius:50%;background:radial-gradient(circle,var(--surface) 0 62%,transparent 64%),conic-gradient(var(--accent) var(--chart-progress),var(--soft) 0);overflow:hidden}
+ .performance-chart-card .performance-donut span{position:relative;z-index:1;display:block;font:800 22px 'DM Sans',Vazirmatn,sans-serif;color:var(--text);font-variant-numeric:tabular-nums;line-height:1}
  .performance-chart-card>b{font-size:calc(12px * var(--font-scale,1));color:var(--text)}
  .performance-chart-card>small{font-size:calc(9px * var(--font-scale,1));color:var(--muted);line-height:1.6;min-height:15px}
+}
+
+/* Interactive daily cards */
+.day-card-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.day-card-toggle{display:flex;align-items:center;gap:9px;min-width:0;background:none;border:0;padding:4px 0;color:var(--text);font:inherit;font-weight:800;text-align:right;cursor:pointer}
+.day-card-toggle small{color:var(--muted);font-size:calc(11px * var(--font-scale,1));font-weight:500}
+.day-card-chevron{display:grid;place-items:center;width:25px;height:25px;border-radius:8px;background:var(--soft);color:var(--accent);font-size:18px}
+.day-card-content[hidden]{display:none}
+.day-list-panel .day-entry .btn{flex:none}
+@media(max-width:680px){
+ .performance-chart-card .performance-donut{width:88px!important;height:88px!important;min-width:88px;min-height:88px;flex-basis:88px}
+ .day-card-heading{align-items:center}
+ .day-card-toggle{font-size:calc(14px * var(--font-scale,1))}
+ .day-entry{flex-wrap:wrap}
+ .day-entry .copy{flex:1 1 calc(100% - 25px)}
+ .day-entry .btn{font-size:calc(10px * var(--font-scale,1));padding:6px 9px}
 }
