@@ -207,3 +207,8 @@
  .day-entry .copy{flex:1 1 calc(100% - 25px)}
  .day-entry .btn{font-size:calc(10px * var(--font-scale,1));padding:6px 9px}
 }
+
+/* Actionable desktop performance cards */
+.performance-grid .performance-item{font-family:inherit;text-align:right;color:var(--text);cursor:pointer;width:100%;transition:border-color .18s ease,background .18s ease,transform .18s ease}
+.performance-grid .performance-item:hover{border-color:var(--accent);background:var(--soft);transform:translateY(-1px)}
+.performance-grid .performance-item:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
