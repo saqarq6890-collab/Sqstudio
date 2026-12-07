@@ -1,17 +1,23 @@
 # SQ Planner — SQ Studio
 
-Responsive Persian-first planner PWA using Supabase Auth and Postgres.
+Persian-first responsive planner PWA. Static deployment; Supabase Auth + Postgres.
+
+## Current MVP
+- Email sign-in / sign-up
+- Daily tasks with due dates, priorities, completion and delete
+- Learning paths, topics, resource links, progress tracking and workload-based study-session generation
+- Goals, projects, habits, notes, calendar task deadlines, focus timer, daily journal
+- Theme, accent color, brightness and JSON data export
+- Installable PWA shell
 
 ## Setup
-1. Import this repository into Vercel as a static site. No build command; output directory `.`.
-2. Supabase project `sq-planner` is provisioned with the required schema and private storage bucket.
+Import repository into Vercel as a static site: Framework preset Other, build command empty, output directory `.`.
+Supabase project is configured in `app.js` using a publishable key only.
 
-## Included in this MVP
-Tasks, learning paths/topics, workload-based suggested study sessions, goals, projects, habits, notes, focus timer, daily journal, settings and JSON export.
+## Not yet implemented
+- File/video uploads (storage bucket and attachment tables exist but upload UI is not connected)
+- Automated learning-news discovery and push notifications
+- True AI-generated study plans; current schedule generator is deterministic based on topic duration and daily minutes
+- Offline write queue and conflict resolution
 
-## Important limits
-- Study sessions are estimated from topic duration and daily capacity; this is not an AI model.
-- Private Storage exists, but an upload interface is not yet included.
-- Learning-news monitoring and push notifications are not activated.
-- The service worker caches the app shell only; offline edits and conflict-safe syncing are not implemented.
-- Only a Supabase publishable key is used in the browser. Never add a service-role key here.
+Never put a Supabase service-role/secret key in frontend code.
