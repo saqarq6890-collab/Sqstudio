@@ -192,6 +192,8 @@
  .performance-chart-card>small{font-size:calc(9px * var(--font-scale,1));color:var(--muted);line-height:1.5;min-height:14px}
 }
 
+/* Desktop uses the top quick actions; mobile uses each card's own add button */
+.day-card-heading > .btn{display:none}
 /* Interactive daily cards */
 .day-card-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
 .day-card-toggle{display:flex;align-items:center;gap:9px;min-width:0;background:none;border:0;padding:4px 0;color:var(--text);font:inherit;font-weight:800;text-align:right;cursor:pointer}
@@ -201,6 +203,7 @@
 .day-list-panel .day-entry .btn{flex:none}
 @media(max-width:680px){
  .day-action-grid{display:none}
+ .day-card-heading > .btn{display:inline-flex}
  .day-card-heading{align-items:center}
  .day-card-toggle{font-size:calc(14px * var(--font-scale,1))}
  .day-entry{flex-wrap:wrap}
