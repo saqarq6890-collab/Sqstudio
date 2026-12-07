@@ -181,12 +181,14 @@
 .performance-mobile-stats{display:none}
 @media(max-width:680px){
  .home-performance{padding:14px 12px}
+ .performance-heading{margin-bottom:12px}
+ .performance-heading .eyebrow{display:none}
  .performance-grid{display:none}
  .performance-mobile-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
- .performance-mobile-stats .stat-link{min-width:0;min-height:112px;padding:13px 12px;text-align:right;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;background:var(--bg);border:1px solid var(--line);border-radius:14px;color:var(--text)}
- .performance-mobile-stats .stat-link small{font-size:calc(10px * var(--font-scale,1));line-height:1.7}
- .performance-mobile-stats .stat-link strong{font-size:calc(25px * var(--font-scale,1));margin:4px 0;color:var(--accent)}
- .performance-mobile-stats .stat-link em{font-size:calc(9px * var(--font-scale,1));font-style:normal;color:var(--muted)}
+ .performance-mobile-stats .stat-link{min-width:0;min-height:0;aspect-ratio:1/1;padding:12px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:14px;color:var(--text)}
+ .performance-mobile-stats .stat-link small{font-size:calc(11px * var(--font-scale,1));line-height:1.7}
+ .performance-mobile-stats .stat-link strong{font-size:calc(27px * var(--font-scale,1));margin:0;color:var(--accent)}
+ .performance-mobile-stats .stat-link em{display:none}
 }
 
 /* Desktop uses the top quick actions; mobile uses each card's own add button */
