@@ -80,3 +80,5 @@
  .agenda-item>.btn{padding:5px;font-size:10px}
  .home-lower{margin-top:12px}
 }
+
+.calendar-agenda-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
