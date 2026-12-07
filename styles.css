@@ -177,19 +177,16 @@
 @media(max-width:900px){.performance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.home-performance{padding:13px 11px}.performance-grid{gap:7px}.performance-item{padding:9px 7px;gap:7px}.performance-icon{width:29px;height:29px;font-size:15px}.performance-item b{font-size:calc(13px * var(--font-scale,1))}.performance-item small{font-size:calc(9px * var(--font-scale,1))}}
 
-/* Mobile-only compact performance cards; desktop strip remains unchanged */
-.performance-mobile-grid{display:none}
+/* Mobile report cards reuse the exact stat-card visual language from Insights */
+.performance-mobile-stats{display:none}
 @media(max-width:680px){
  .home-performance{padding:14px 12px}
  .performance-grid{display:none}
- .performance-mobile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
- .performance-chart-card{min-width:0;display:flex;flex-direction:column;gap:9px;padding:12px 11px;background:var(--bg);border:1px solid var(--line);border-radius:13px;text-align:right}
- .performance-chart-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
- .performance-chart-top b{font-size:calc(11px * var(--font-scale,1));color:var(--muted);font-weight:600}
- .performance-chart-top strong{font-size:calc(19px * var(--font-scale,1));line-height:1.2;color:var(--text);font-variant-numeric:tabular-nums}
- .performance-chart-track{height:6px;width:100%;overflow:hidden;border-radius:10px;background:var(--soft)}
- .performance-chart-track i{display:block;height:100%;border-radius:10px;background:var(--accent)}
- .performance-chart-card>small{font-size:calc(9px * var(--font-scale,1));color:var(--muted);line-height:1.5;min-height:14px}
+ .performance-mobile-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .performance-mobile-stats .stat-link{min-width:0;min-height:112px;padding:13px 12px;text-align:right;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;background:var(--bg);border:1px solid var(--line);border-radius:14px;color:var(--text)}
+ .performance-mobile-stats .stat-link small{font-size:calc(10px * var(--font-scale,1));line-height:1.7}
+ .performance-mobile-stats .stat-link strong{font-size:calc(25px * var(--font-scale,1));margin:4px 0;color:var(--accent)}
+ .performance-mobile-stats .stat-link em{font-size:calc(9px * var(--font-scale,1));font-style:normal;color:var(--muted)}
 }
 
 /* Desktop uses the top quick actions; mobile uses each card's own add button */
