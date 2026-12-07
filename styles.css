@@ -159,3 +159,20 @@
 @media(max-width:420px){.shortcut-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.shortcut-card{min-height:82px;padding:10px 9px}.shortcut-icon{width:34px;height:34px;border-radius:11px;font-size:18px}}
 
 .btn:hover{background:color-mix(in srgb,var(--accent) 9%,var(--surface));border-color:var(--accent)}
+
+
+/* Compact performance strip directly below the dashboard welcome banner */
+.home-performance{background:var(--surface);border:1px solid var(--line);border-radius:17px;padding:16px 18px;margin:0 0 15px;box-shadow:var(--shadow)}
+.performance-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.performance-heading h2{font-size:calc(16px * var(--font-scale,1));margin:3px 0 0}
+.performance-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.performance-item{display:flex;align-items:center;gap:10px;min-width:0;padding:11px;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+.performance-icon{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:10px;background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--accent);font-size:18px;font-weight:800}
+.performance-item>div{min-width:0;flex:1}
+.performance-item b{display:block;font-size:calc(15px * var(--font-scale,1));color:var(--text);font-variant-numeric:tabular-nums}
+.performance-item small{display:block;color:var(--muted);font-size:calc(10px * var(--font-scale,1));line-height:1.7}
+.performance-item>strong{font-size:calc(11px * var(--font-scale,1));color:var(--accent);white-space:nowrap}
+.performance-track{display:block;height:4px;background:var(--soft);border-radius:9px;overflow:hidden;margin-top:6px}
+.performance-track em{display:block;height:100%;background:var(--accent);border-radius:9px}
+@media(max-width:900px){.performance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.home-performance{padding:13px 11px}.performance-grid{gap:7px}.performance-item{padding:9px 7px;gap:7px}.performance-icon{width:29px;height:29px;font-size:15px}.performance-item b{font-size:calc(13px * var(--font-scale,1))}.performance-item small{font-size:calc(9px * var(--font-scale,1))}}
