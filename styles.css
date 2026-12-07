@@ -98,3 +98,52 @@
 .shortcut-arrow{color:var(--accent);font-size:17px;flex:none}
 @media(max-width:900px){.shortcut-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.shortcut-grid{gap:8px}.shortcut-card{padding:11px;gap:8px}.shortcut-icon{width:32px;height:32px}.shortcut-copy b{font-size:calc(11px * var(--font-scale,1))}.shortcut-copy small{font-size:calc(9px * var(--font-scale,1))}}
+
+/* Dashboard calendar beside today's task list */
+.dashboard-main-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(290px,.85fr);gap:14px;align-items:start;margin:0 0 15px}
+.dashboard-calendar{margin:0;min-width:0}
+.today-panel{margin:0;min-width:0}
+.today-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.today-panel-head h2{font-size:calc(18px * var(--font-scale,1));margin:4px 0}
+.today-panel-head .btn{white-space:nowrap}
+.learning-home-panel{margin-bottom:16px}
+.weekday-short{display:none}
+.note-dot{background:#9b83b6!important}
+.calendar-day.selected .note-dot{background:#fff!important}
+.calendar-legend .note-dot{background:#9b83b6!important}
+.calendar-day{gap:7px;min-height:57px;border:1px solid var(--line);background:var(--surface)}
+.calendar-day.outside-month{opacity:.3}
+.calendar-weekdays{gap:7px}
+.calendar-grid{gap:7px}
+.calendar-weekdays span{font-size:calc(11px * var(--font-scale,1));padding:7px 1px}
+.day-action-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 16px}
+.day-action{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:17px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--text);text-align:right;box-shadow:var(--shadow);transition:.18s}
+.day-action:hover{transform:translateY(-2px);border-color:var(--accent)}
+.day-action>span{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--soft);color:var(--accent);font-size:22px;font-weight:700}
+.day-action b{font-size:calc(13px * var(--font-scale,1))}
+.day-action small{color:var(--muted);font-size:calc(10px * var(--font-scale,1))}
+.day-list-panel h3{margin:0 0 10px}
+.day-entry{display:flex;align-items:flex-start;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.day-entry:last-child{border-bottom:0}
+.day-entry .copy{flex:1;min-width:0}
+.day-entry .copy b{display:block;font-size:calc(13px * var(--font-scale,1))}
+.day-entry .copy small{display:block;color:var(--muted);font-size:calc(11px * var(--font-scale,1));margin-top:4px}
+.day-entry .copy p{color:var(--muted);font-size:calc(12px * var(--font-scale,1));white-space:pre-wrap;overflow-wrap:anywhere}
+.day-entry-dot{width:8px;height:8px;border-radius:50%;margin-top:7px;flex:none}
+@media(max-width:900px){.dashboard-main-grid{grid-template-columns:1fr}.day-action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){
+ .calendar-panel{padding:12px}
+ .calendar-weekdays,.calendar-grid{gap:5px}
+ .calendar-weekdays span{padding:6px 0;font-size:10px}
+ .weekday-full{display:none}
+ .weekday-short{display:inline;font-size:11px}
+ .calendar-day{min-height:43px;gap:4px;border-radius:8px;padding:3px 0;font-size:12px}
+ .day-dots{height:5px}
+ .event-dot,.task-dot,.note-dot{width:4px;height:4px}
+ .calendar-legend{gap:10px;font-size:9px}
+ .today-panel-head{align-items:flex-start;flex-wrap:wrap}
+ .day-action-grid{gap:8px}
+ .day-action{padding:12px;gap:5px}
+ .day-action b{font-size:calc(12px * var(--font-scale,1))}
+ .day-action small{font-size:calc(9px * var(--font-scale,1))}
+}
