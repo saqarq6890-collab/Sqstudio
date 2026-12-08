@@ -1,4 +1,4 @@
-import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.49.1';
+import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.120.0';
 const db=createClient('https://xysdikcdudecfporrxqc.supabase.co','sb_publishable_gVYZMnMXCSxTTS0bGqPvSA_dxIrlu3C');
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),today=()=>new Date().toISOString().slice(0,10),faDate=s=>s?new Intl.DateTimeFormat('fa-IR',{month:'short',day:'numeric'}).format(new Date(s)): 'بدون تاریخ';
 const S={user:null,page:'home',mode:'login',tasks:[],paths:[],topics:[],taskTopicLinks:[],notes:[],goals:[],projects:[],habits:[],habitLogs:[],events:[],calendarCursor:new Date(),selectedDate:null,settings:{theme:'dark',accent_color:'#9812D6',brightness:100,font_scale:100,color_palette:{}},timer:1500,timerId:null};
