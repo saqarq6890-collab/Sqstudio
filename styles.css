@@ -214,3 +214,5 @@
 .performance-grid .performance-item{font-family:inherit;text-align:right;color:var(--text);cursor:pointer;width:100%;transition:border-color .18s ease,background .18s ease,transform .18s ease}
 .performance-grid .performance-item:hover{border-color:var(--accent);background:var(--soft);transform:translateY(-1px)}
 .performance-grid .performance-item:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.task-learning-link{display:block;color:var(--accent);font-size:.78rem;margin-top:3px}.topic-title-button{border:0;background:transparent;color:var(--text);font-weight:700;text-align:right;padding:2px 4px;cursor:pointer}.topic-title-button:hover{color:var(--accent);text-decoration:underline}.topic input:disabled{opacity:.75;cursor:not-allowed}.topic-related-task{margin-top:10px}
