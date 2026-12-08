@@ -15,6 +15,9 @@ create table if not exists public.task_topic_links (
 create index if not exists task_topic_links_topic_type_idx
   on public.task_topic_links(topic_id, link_type);
 
+create index if not exists task_topic_links_user_id_idx
+  on public.task_topic_links(user_id);
+
 alter table public.task_topic_links enable row level security;
 
 drop policy if exists task_topic_links_own_all on public.task_topic_links;
