@@ -26,13 +26,28 @@ const head=(k,t,d,button='')=>'<div class="head"><div><div class="eyebrow">'+k+'
 function taskTopicMeta(t){const link=S.taskTopicLinks.find(x=>x.task_id===t.id),topic=link&&S.topics.find(x=>x.id===link.topic_id);return topic?'<small class="task-learning-link">↳ '+esc(topic.title)+' · '+(link.link_type==='review'?'مرور':'یادگیری اولیه')+'</small>':''}
 function taskRow(t){return '<div class="row '+(t.status==='done'?'done':'')+'"><input type="checkbox" data-check="'+t.id+'" '+(t.status==='done'?'checked':'')+'><div class="copy"><b>'+esc(t.title)+'</b><small>'+faDate(t.due_at)+(t.estimated_minutes?' · '+t.estimated_minutes+' دقیقه':'')+'</small>'+taskTopicMeta(t)+'</div><span class="tag">'+t.priority+'</span><button class="btn" data-edit="'+t.id+'">ویرایش</button><button class="btn" data-delete-task="'+t.id+'">حذف</button></div>'}
 function topicOptions(){const groups=S.paths.map(p=>{const topics=S.topics.filter(t=>t.path_id===p.id);return topics.length?'<optgroup label="'+esc(p.title)+'">'+topics.map(t=>'<option value="'+t.id+'">'+esc(t.title)+'</option>').join('')+'</optgroup>':''}).join('');return '<option value="">بدون ارتباط آموزشی</option>'+groups}
-function render(){apply();$('#todaylabel').textContent=new Intl.DateTimeFormat('fa-IR',{weekday:'long',month:'long',day:'numeric'}).format(new Date());document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.page===S.page));$('#view').innerHTML=({home,tasks,calendar,day:dayPage,learning,goals,habits,notes,focus,journal,insights,settings}[S.page]||home)()}
+function render(){apply();$('#todaylabel').textContent=new Intl.DateTimeFormat('fa-IR',{weekday:'long',month:'long',day:'numeric'}).format(new Date());document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.page===S.page));$('#view').innerHTML=({home,tasks,calendar,day:dayPage,learning,goals,habits,notes,focus,journal,insights,settings}[S.page]||home)();bindLearningPathActions($('#view'))}
 function navigatePage(page,extra={}){
  const current=history.state||{};
  const next={sqPlanner:true,page,selectedDate:extra.selectedDate??S.selectedDate??null,idx:(Number(current.idx)||0)+1};
  S.page=page;
  history.pushState(next,'',location.pathname+location.search+location.hash);
  render();
+}
+function bindLearningPathActions(root){
+ if(!root)return;
+ root.querySelectorAll('button[data-openpath],button[data-plan]').forEach(button=>{
+  button.addEventListener('click',async event=>{
+   event.preventDefault();event.stopPropagation();
+   const pathId=button.getAttribute('data-openpath')||button.getAttribute('data-plan');
+   try{
+    if(!S.paths.some(path=>String(path.id)===String(pathId))){toast('مسیر یادگیری در اطلاعات بارگذاری‌شده پیدا نشد؛ صفحه را تازه‌سازی کن.');return}
+    if(S.page!=='learning')navigatePage('learning');
+    if(!$('#pathdetail')){toast('بخش جزئیات مسیر آماده نشد؛ صفحه را تازه‌سازی کن.');return}
+    if(button.hasAttribute('data-openpath'))await showTopics(pathId);else await showStudyPlan(pathId);
+   }catch(error){toast(error.message||'باز کردن بخش مسیر یادگیری انجام نشد.')}
+  });
+ });
 }
 function initAppHistory(){
  const state=history.state||{};
@@ -158,7 +173,7 @@ async function showTopics(id){
  const topicRows=ts.map(t=>{const links=S.taskTopicLinks.filter(x=>x.topic_id===t.id),initialCount=links.filter(x=>x.link_type==='learning').length,manualLocked=initialCount>0,safeResourceUrl=t.resource_url&&/^https?:\/\//i.test(t.resource_url)?'<a href="'+esc(t.resource_url)+'" target="_blank" rel="noopener noreferrer">منبع ↗</a>':'';return '<div class="topic"><input type="checkbox" data-topic="'+t.id+'" '+(t.status==='done'?'checked':'')+(manualLocked?' disabled title="وضعیت این مبحث از وظایف یادگیری اولیه محاسبه می‌شود"':'')+'><button type="button" class="topic-title-button" data-topic-tasks="'+t.id+'">'+esc(t.title)+'</button><small>'+Number(t.duration_minutes||0)+' دقیقه</small><button type="button" class="btn" data-topic-tasks="'+t.id+'">وظایف مرتبط ('+links.length+')</button>'+safeResourceUrl+'<button type="button" class="btn" data-edittopic="'+t.id+'">ویرایش</button><button type="button" class="btn" data-deletetopic="'+t.id+'">حذف</button></div>'}).join('');
  $('#pathdetail').innerHTML='<section class="panel"><div class="today-panel-head"><h3>سرفصل‌های '+esc(p.title)+'</h3><div class="actions"><button type="button" class="btn" data-editpath="'+p.id+'">ویرایش مسیر</button><button type="button" class="btn" data-deletepath="'+p.id+'">حذف مسیر</button></div></div>'+(topicRows||empty('سرفصلی وارد نشده'))+'<div class="actions"><button type="button" class="btn softbtn" id="addtopic">＋ افزودن مبحث</button><button type="button" class="btn" id="genplan">ساخت برنامه مطالعه</button><button type="button" class="btn" data-plan="'+id+'">مشاهده برنامه مطالعه</button></div><div id="planresult"></div></section>';
  $('#addtopic').onclick=()=>topicModal(id);
- $('#genplan').onclick=()=>openPlanGenerator(id).catch(err=>toast(err.message||'ساخت برنامه انجام نشد.'));
+ $('#genplan').onclick=()=>openPlanGenerator(id).catch(err=>toast(err.message||'ساخت برنامه انجام نشد.'));bindLearningPathActions($('#pathdetail'));
 }
 async function openPlanGenerator(pathId){
  const p=S.paths.find(x=>x.id===pathId);if(!p)return;
@@ -182,6 +197,7 @@ async function showStudyPlan(pathId){
  const statusLabel={planned:'برنامه‌ریزی‌شده',in_progress:'در حال انجام',completed:'تکمیل‌شده',skipped:'انجام‌نشده'};
  const rows=(sessions||[]).map(s=>'<div class="row"><div class="copy"><b>'+esc(S.topics.find(t=>t.id===s.topic_id)?.title||'مبحث حذف‌شده')+'</b><small>'+dateLabel(s.session_date)+' · برنامه: '+Number(s.planned_minutes)+' دقیقه · انجام‌شده: '+Number(s.actual_minutes||0)+' دقیقه · '+(statusLabel[s.status]||esc(s.status))+'</small>'+(s.note?'<small>'+esc(s.note)+'</small>':'')+'</div><div class="actions"><button type="button" class="btn" data-editsession="'+s.id+'">ویرایش</button><button type="button" class="btn" data-deletesession="'+s.id+'">حذف</button></div></div>').join('');
  $('#pathdetail').innerHTML='<section class="panel"><div class="today-panel-head"><div><div class="eyebrow">STUDY PLAN</div><h3>برنامه مطالعه · '+esc(p.title)+'</h3></div><button type="button" class="btn" data-openpath="'+pathId+'">بازگشت به سرفصل‌ها</button></div>'+(rows||empty('هنوز برنامه‌ای برای این مسیر ثبت نشده است','از ساخت برنامه پیشنهادی شروع کن.'))+'<div class="actions"><button type="button" class="btn softbtn" id="createPlanFromList" '+((sessions||[]).length?'disabled':'')+'>ساخت برنامه پیشنهادی</button></div></section>';
+ bindLearningPathActions($('#pathdetail'));
  $('#createPlanFromList').onclick=()=>{showTopics(pathId).then(()=>openPlanGenerator(pathId)).catch(err=>toast(err.message||'خطا در ساخت برنامه'))};
 }
 function studySessionModal(sessionId){
@@ -200,16 +216,7 @@ document.addEventListener('click',async e=>{
  const sidebar=$('.sidebar'),hamb=$('#hamb');
  if(sidebar?.classList.contains('open')&&!e.target.closest('.sidebar')&&!e.target.closest('#hamb'))sidebar.classList.remove('open');
  let b=e.target.closest('button');if(!b)return;try{
- if(b.hasAttribute('data-openpath')||b.hasAttribute('data-plan')){
-  e.preventDefault();
-  const pathId=b.getAttribute('data-openpath')||b.getAttribute('data-plan');
-  if(!S.paths.some(p=>String(p.id)===String(pathId))){toast('مسیر یادگیری در اطلاعات بارگذاری‌شده پیدا نشد؛ صفحه را تازه‌سازی کن.');return}
-  if(S.page!=='learning')navigatePage('learning');
-  if(!$('#pathdetail')){toast('بخش جزئیات مسیر آماده نشد؛ صفحه را تازه‌سازی کن.');return}
-  if(b.hasAttribute('data-openpath'))await showTopics(pathId);else await showStudyPlan(pathId);
-  return;
- }
- if(b.hasAttribute('data-open-today')){S.selectedDate=localDateKey(new Date());navigatePage('day',{selectedDate:S.selectedDate});return}if(b.dataset.editpath){editPathModal(b.dataset.editpath);return}if(b.dataset.deletepath){const p=S.paths.find(x=>x.id===b.dataset.deletepath);if(!p)return;if(confirm('مسیر «'+p.title+'» حذف شود؟ همه سرفصل‌ها، منابع و پیوست‌های متصل به سرفصل‌ها و جلسات برنامه مطالعه این مسیر نیز حذف می‌شوند. وظایف مستقل باقی می‌مانند، اما اتصال آموزشی آن‌ها به سرفصل‌های حذف‌شده از بین می‌رود. این عملیات قابل بازگشت نیست.')){const {error}=await db.from('learning_paths').delete().eq('id',b.dataset.deletepath).eq('user_id',S.user.id);if(error)throw error;await reload();toast('مسیر و داده‌های وابسته آن حذف شدند.')}return}if(b.dataset.edittopic){const topic=S.topics.find(x=>x.id===b.dataset.edittopic);if(topic)topicModal(topic.path_id,topic.id);return}if(b.dataset.deletetopic){const topic=S.topics.find(x=>x.id===b.dataset.deletetopic);if(!topic)return;if(confirm('مبحث «'+topic.title+'» حذف شود؟ منابع، پیوست‌ها، جلسات مطالعه و اتصال وظایف آموزشی این مبحث نیز حذف می‌شوند؛ خود وظایف باقی می‌مانند.')){const {error}=await db.from('learning_topics').delete().eq('id',topic.id).eq('user_id',S.user.id);if(error)throw error;await reload();await showTopics(topic.path_id);toast('مبحث حذف شد.')}return}if(b.dataset.editsession){studySessionModal(b.dataset.editsession);return}if(b.dataset.deletesession){if(confirm('این جلسه از برنامه مطالعه حذف شود؟')){const {data:session,error:sessionError}=await db.from('study_plan_sessions').select('path_id').eq('id',b.dataset.deletesession).eq('user_id',S.user.id).single();if(sessionError)throw sessionError;const {error}=await db.from('study_plan_sessions').delete().eq('id',b.dataset.deletesession).eq('user_id',S.user.id);if(error)throw error;await showStudyPlan(session.path_id);toast('جلسه حذف شد.')}return}
+  if(b.hasAttribute('data-open-today')){S.selectedDate=localDateKey(new Date());navigatePage('day',{selectedDate:S.selectedDate});return}if(b.dataset.editpath){editPathModal(b.dataset.editpath);return}if(b.dataset.deletepath){const p=S.paths.find(x=>x.id===b.dataset.deletepath);if(!p)return;if(confirm('مسیر «'+p.title+'» حذف شود؟ همه سرفصل‌ها، منابع و پیوست‌های متصل به سرفصل‌ها و جلسات برنامه مطالعه این مسیر نیز حذف می‌شوند. وظایف مستقل باقی می‌مانند، اما اتصال آموزشی آن‌ها به سرفصل‌های حذف‌شده از بین می‌رود. این عملیات قابل بازگشت نیست.')){const {error}=await db.from('learning_paths').delete().eq('id',b.dataset.deletepath).eq('user_id',S.user.id);if(error)throw error;await reload();toast('مسیر و داده‌های وابسته آن حذف شدند.')}return}if(b.dataset.edittopic){const topic=S.topics.find(x=>x.id===b.dataset.edittopic);if(topic)topicModal(topic.path_id,topic.id);return}if(b.dataset.deletetopic){const topic=S.topics.find(x=>x.id===b.dataset.deletetopic);if(!topic)return;if(confirm('مبحث «'+topic.title+'» حذف شود؟ منابع، پیوست‌ها، جلسات مطالعه و اتصال وظایف آموزشی این مبحث نیز حذف می‌شوند؛ خود وظایف باقی می‌مانند.')){const {error}=await db.from('learning_topics').delete().eq('id',topic.id).eq('user_id',S.user.id);if(error)throw error;await reload();await showTopics(topic.path_id);toast('مبحث حذف شد.')}return}if(b.dataset.editsession){studySessionModal(b.dataset.editsession);return}if(b.dataset.deletesession){if(confirm('این جلسه از برنامه مطالعه حذف شود؟')){const {data:session,error:sessionError}=await db.from('study_plan_sessions').select('path_id').eq('id',b.dataset.deletesession).eq('user_id',S.user.id).single();if(sessionError)throw sessionError;const {error}=await db.from('study_plan_sessions').delete().eq('id',b.dataset.deletesession).eq('user_id',S.user.id);if(error)throw error;await showStudyPlan(session.path_id);toast('جلسه حذف شد.')}return}
  if(b.dataset.dayToggle){const panel=$('#day-content-'+b.dataset.dayToggle),expanded=b.getAttribute('aria-expanded')==='true';if(panel)panel.hidden=expanded;b.setAttribute('aria-expanded',String(!expanded));const chev=b.querySelector('.day-card-chevron');if(chev)chev.textContent=expanded?'›':'⌄';return}
  if(b.dataset.editDayNote){dayNoteModal(S.selectedDate,b.dataset.editDayNote);return}
 if(b.dataset.page){navigatePage(b.dataset.page);$('.sidebar').classList.remove('open')}if(b.hasAttribute('data-back-dashboard')){if((Number(history.state?.idx)||0)>0)history.back();else navigatePage('home');return}if(b.dataset.calendarDate){S.selectedDate=b.dataset.calendarDate;navigatePage('day',{selectedDate:S.selectedDate})}if(b.dataset.calNav){const d=S.calendarCursor||new Date();S.calendarCursor=new Date(d.getFullYear(),d.getMonth(),d.getDate()+Number(b.dataset.calNav)*35,12);render()}if(b.hasAttribute('data-cal-today')){S.calendarCursor=new Date();S.selectedDate=localDateKey(new Date());render()}if(b.dataset.calendarAdd!==undefined)calendarEventModal(b.dataset.calendarAdd);if(b.dataset.calendarTask||b.dataset.dayTask){const day=b.dataset.calendarTask||b.dataset.dayTask;S.selectedDate=day;modal('task');setTimeout(()=>{const due=$('#modalform')?.elements.due_date;if(due)due.value=day},0)}
