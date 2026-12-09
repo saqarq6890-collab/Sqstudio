@@ -35,19 +35,24 @@ function navigatePage(page,extra={}){
  render();
 }
 function bindLearningPathActions(root){
- if(!root)return;
- root.querySelectorAll('button[data-openpath],button[data-plan]').forEach(button=>{
-  button.addEventListener('click',async event=>{
-   event.preventDefault();event.stopPropagation();
-   const pathId=button.getAttribute('data-openpath')||button.getAttribute('data-plan');
-   try{
-    if(!S.paths.some(path=>String(path.id)===String(pathId))){toast('مسیر یادگیری در اطلاعات بارگذاری‌شده پیدا نشد؛ صفحه را تازه‌سازی کن.');return}
-    if(S.page!=='learning')navigatePage('learning');
-    if(!$('#pathdetail')){toast('بخش جزئیات مسیر آماده نشد؛ صفحه را تازه‌سازی کن.');return}
-    if(button.hasAttribute('data-openpath'))await showTopics(pathId);else await showStudyPlan(pathId);
-   }catch(error){toast(error.message||'باز کردن بخش مسیر یادگیری انجام نشد.')}
-  });
- });
+ if(!root||root.id!=='view'||root.dataset.learningPathActionsBound==='true')return;
+ root.dataset.learningPathActionsBound='true';
+ root.addEventListener('click',async event=>{
+  const button=event.target.closest('button[data-openpath],button[data-plan]');
+  if(!button||!root.contains(button))return;
+  event.preventDefault();
+  event.stopPropagation();
+  const isTopicAction=button.hasAttribute('data-openpath');
+  const pathId=button.getAttribute('data-openpath')||button.getAttribute('data-plan');
+  try{
+   if(!S.paths.some(path=>String(path.id)===String(pathId))){toast('مسیر یادگیری در اطلاعات بارگذاری‌شده پیدا نشد؛ یک بار صفحه را تازه‌سازی کن.');return}
+   if(S.page!=='learning')navigatePage('learning');
+   const panel=$('#pathdetail');
+   if(!panel){toast('بخش جزئیات مسیر آماده نشد؛ صفحه را تازه‌سازی کن.');return}
+   panel.innerHTML='<section class="panel"><p>در حال باز کردن '+(isTopicAction?'سرفصل‌ها':'برنامه مطالعه')+'…</p></section>';
+   if(isTopicAction)await showTopics(pathId);else await showStudyPlan(pathId);
+  }catch(error){toast(error.message||'باز کردن بخش مسیر یادگیری انجام نشد.')}
+ },true);
 }
 function initAppHistory(){
  const state=history.state||{};
