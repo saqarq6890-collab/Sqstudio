@@ -35,7 +35,7 @@ function navigatePage(page,extra={}){
  render();
 }
 function bindLearningPathActions(root){
- if(!root||root.id!=='view'||root.dataset.learningPathActionsBound==='true')return;
+ if(!root||!['view','modal'].includes(root.id)||root.dataset.learningPathActionsBound==='true')return;
  root.dataset.learningPathActionsBound='true';
  root.addEventListener('click',async event=>{
   const button=event.target.closest('button[data-openpath],button[data-plan]');
@@ -47,6 +47,7 @@ function bindLearningPathActions(root){
   try{
    if(!S.paths.some(path=>String(path.id)===String(pathId))){toast('مسیر یادگیری در اطلاعات بارگذاری‌شده پیدا نشد؛ یک بار صفحه را تازه‌سازی کن.');return}
    if(S.page!=='learning')navigatePage('learning');
+   openPathDetailModal();
    const panel=$('#pathdetail');
    if(!panel){toast('بخش جزئیات مسیر آماده نشد؛ صفحه را تازه‌سازی کن.');return}
    panel.innerHTML='<section class="panel"><p>در حال باز کردن '+(isTopicAction?'سرفصل‌ها':'برنامه مطالعه')+'…</p></section>';
@@ -172,8 +173,16 @@ function topicModal(pathId,topicId=null){
  $('#topic-edit-form').onsubmit=async e=>{e.preventDefault();const btn=e.submitter;if(btn){btn.disabled=true;btn.textContent='در حال ذخیره…'}const v=Object.fromEntries(new FormData(e.target));const resourceUrl=v.resource_url.trim();if(resourceUrl&&!/^https?:\/\//i.test(resourceUrl)){toast('لینک منبع باید با http:// یا https:// شروع شود.');if(btn)btn.disabled=false;return}const payload={title:v.title.trim(),description:v.description||null,duration_minutes:Math.max(1,Number(v.duration_minutes)||30),order_index:Math.max(0,Number(v.order_index)||0),resource_url:resourceUrl||null,notes:v.notes||null};if(!statusLocked){payload.status=v.status;payload.completed_at=v.status==='done'?(t?.completed_at||new Date().toISOString()):null}try{let result;if(t)result=await db.from('learning_topics').update(payload).eq('id',topicId).eq('path_id',pathId).eq('user_id',S.user.id).select('*').single();else result=await db.from('learning_topics').insert({user_id:S.user.id,path_id:pathId,...payload}).select('*').single();if(result.error)throw result.error;if(t)S.topics=S.topics.map(x=>x.id===topicId?result.data:x);else S.topics=[...S.topics,result.data];persistPlannerCache();$('#modal').innerHTML='';showTopics(pathId);toast(t?'مبحث ویرایش شد.':'مبحث اضافه شد.')}catch(err){toast(err.message||'ذخیره مبحث انجام نشد.')}finally{if(btn?.isConnected){btn.disabled=false;btn.textContent='ذخیره'}}};
 }
 async function showTopicTasks(topicId){const topic=S.topics.find(t=>t.id===topicId);let panel=$('#topic-task-detail');if(!panel){$('#pathdetail').insertAdjacentHTML('beforeend','<section class="panel" id="topic-task-detail"></section>');panel=$('#topic-task-detail')}const links=S.taskTopicLinks.filter(x=>x.topic_id===topicId);const rows=links.map(link=>{const task=S.tasks.find(t=>t.id===link.task_id);return task?'<div class="topic-related-task"><small class="task-learning-link">'+(link.link_type==='review'?'مرور مجدد':'یادگیری اولیه')+'</small>'+taskRow(task)+'</div>':''}).join('');panel.innerHTML='<div class="today-panel-head"><h3>وظایف مرتبط با «'+esc(topic?.title||'این مبحث')+'»</h3><span class="tag">'+links.length+' وظیفه</span></div>'+(rows||empty('هنوز وظیفه‌ای به این مبحث متصل نشده است'))}
+function openPathDetailModal(){
+ const host=$('#modal');
+ if(!host)return;
+ host.innerHTML='<div class="modalbg pathdetail-bg"><section class="modalbox pathdetail-modal"><div class="modalhead"><h3>جزئیات مسیر یادگیری</h3><button type="button" class="btn" id="closepathdetail" aria-label="بستن">×</button></div><div id="pathdetail"></div></section></div>';
+ $('#closepathdetail').onclick=()=>{host.innerHTML=''};
+ bindLearningPathActions(host);
+}
 async function showTopics(id){
  const p=S.paths.find(x=>x.id===id);if(!p)return;
+ openPathDetailModal();
  const ts=S.topics.filter(t=>t.path_id===id);
  const topicRows=ts.map(t=>{const links=S.taskTopicLinks.filter(x=>x.topic_id===t.id),initialCount=links.filter(x=>x.link_type==='learning').length,manualLocked=initialCount>0,safeResourceUrl=t.resource_url&&/^https?:\/\//i.test(t.resource_url)?'<a href="'+esc(t.resource_url)+'" target="_blank" rel="noopener noreferrer">منبع ↗</a>':'';return '<div class="topic"><input type="checkbox" data-topic="'+t.id+'" '+(t.status==='done'?'checked':'')+(manualLocked?' disabled title="وضعیت این مبحث از وظایف یادگیری اولیه محاسبه می‌شود"':'')+'><button type="button" class="topic-title-button" data-topic-tasks="'+t.id+'">'+esc(t.title)+'</button><small>'+Number(t.duration_minutes||0)+' دقیقه</small><button type="button" class="btn" data-topic-tasks="'+t.id+'">وظایف مرتبط ('+links.length+')</button>'+safeResourceUrl+'<button type="button" class="btn" data-edittopic="'+t.id+'">ویرایش</button><button type="button" class="btn" data-deletetopic="'+t.id+'">حذف</button></div>'}).join('');
  $('#pathdetail').innerHTML='<section class="panel"><div class="today-panel-head"><h3>سرفصل‌های '+esc(p.title)+'</h3><div class="actions"><button type="button" class="btn" data-editpath="'+p.id+'">ویرایش مسیر</button><button type="button" class="btn" data-deletepath="'+p.id+'">حذف مسیر</button></div></div>'+(topicRows||empty('سرفصلی وارد نشده'))+'<div class="actions"><button type="button" class="btn softbtn" id="addtopic">＋ افزودن مبحث</button><button type="button" class="btn" id="genplan">ساخت برنامه مطالعه</button><button type="button" class="btn" data-plan="'+id+'">مشاهده برنامه مطالعه</button></div><div id="planresult"></div></section>';
@@ -197,6 +206,7 @@ async function openPlanGenerator(pathId){
 }
 async function showStudyPlan(pathId){
  const p=S.paths.find(x=>x.id===pathId);if(!p)return;
+ openPathDetailModal();
  const {data:sessions,error}=await db.from('study_plan_sessions').select('*').eq('path_id',pathId).eq('user_id',S.user.id).order('session_date',{ascending:true}).order('created_at',{ascending:true});
  if(error)throw error;
  const statusLabel={planned:'برنامه‌ریزی‌شده',in_progress:'در حال انجام',completed:'تکمیل‌شده',skipped:'انجام‌نشده'};
