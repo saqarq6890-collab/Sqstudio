@@ -5,6 +5,7 @@ const db=createClient('https://xysdikcdudecfporrxqc.supabase.co','sb_publishable
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),today=()=>new Date().toISOString().slice(0,10),faDate=s=>s?new Intl.DateTimeFormat('fa-IR',{month:'short',day:'numeric'}).format(new Date(s)): 'بدون تاریخ';
 const S={user:null,page:'home',mode:'login',tasks:[],paths:[],topics:[],taskTopicLinks:[],notes:[],goals:[],projects:[],habits:[],habitLogs:[],events:[],calendarCursor:new Date(),selectedDate:null,settings:{theme:'dark',accent_color:'#9812D6',brightness:100,font_scale:100,color_palette:{}},timer:1500,timerId:null};
 
+document.addEventListener('wheel',event=>{const backdrop=event.target.closest?.('.modalbg');if(!backdrop||event.target.closest?.('.modalbox'))return;const box=backdrop.querySelector('.modalbox');if(!box)return;event.preventDefault();box.scrollTop+=event.deltaY},{passive:false});
 const PLANNER_CACHE_DB='sq-planner-local-cache';
 const PLANNER_CACHE_STORE='snapshots';
 const PLANNER_CACHE_VERSION=1;
