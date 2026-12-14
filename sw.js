@@ -1,4 +1,4 @@
-const CACHE='sq-planner-shell-v17';
+const CACHE='sq-planner-shell-v18';
 const FILES=['./','./index.html','./styles.css','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting()));
