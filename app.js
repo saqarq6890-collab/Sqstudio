@@ -279,7 +279,7 @@ function importHeaderRole(value){
 }
 function inspectImportTable(raw){
  const lines=String(raw||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
- const candidates=['|','\t','; ',','];let delimiter='|',best=0;
+ const candidates=['|','\t',';',','];let delimiter='|',best=0;
  for(const d of candidates){const counts=lines.slice(0,12).filter(x=>!x.startsWith('#')).map(x=>importCells(x,d).length-1),score=counts.filter(x=>x>0).length*(counts.length?counts.reduce((a,b)=>a+b,0)/counts.length:0);if(score>best){best=score;delimiter=d}}
  if(best===0)return null;
  const rows=lines.map((line,index)=>({line,index,heading:line.startsWith('#'),cells:line.startsWith('#')?[]:importCells(line,delimiter)}));
