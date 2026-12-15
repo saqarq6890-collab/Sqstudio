@@ -259,12 +259,68 @@ async function readLearningFile(file){
 }
 function normalizeImportLines(raw){return raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(line=>{line=line.replace(/^[-*•▪◦]+\s*/,'');if(/^#{1,3}\s*/.test(line))return '# '+line.replace(/^#{1,3}\s*/,'').trim();if(/^(فصل|بخش|chapter|section)\s*\d*/i.test(line)&&!/[|;\t]/.test(line))return '# '+line;return line}).join('\n')}
 function parseImportRows(raw){return raw.split(/\r?\n/).map(line=>{line=line.trim();if(!line)return null;const heading=line.startsWith('#');let s=line.replace(/^#+\s*/,'').trim(),duration=null;const m=s.match(/(?:^|\s|[|;])((?:\d{1,2}:)?\d{1,2}:\d{2}|\d+\s*(?:دقیقه|min(?:utes?)?))\s*$/i);if(m){const v=m[1];duration=v.includes(':')?(()=>{const a=v.split(':').map(Number);return a.length===3?a[0]*60+a[1]+Math.ceil(a[2]/60):a[0]+Math.ceil(a[1]/60)})():Number(v.match(/\d+/)[0]);s=s.slice(0,m.index).replace(/[|;\s]+$/,'').trim()}const cells=s.split(/\s*[|;\t]\s*/).map(x=>x.trim()).filter(Boolean);if(cells.length>1&&/^(عنوان|نام درس|lesson|title|شماره(?: درس)?|ردیف|duration|مدت|صفحه|صفحه شروع|صفحه پایان|page|page start|page end)$/i.test(cells[0]))return null;let pageStart=null,pageEnd=null;const toPage=v=>{const n=String(v||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).match(/\d+/);return n?Number(n[0]):null};if(cells.length>=2){const last=toPage(cells[cells.length-1]),prev=cells.length>=3?toPage(cells[cells.length-2]):null;if(last!==null){if(prev!==null){pageStart=prev;pageEnd=last;cells.splice(-2,2)}else{pageStart=last;cells.splice(-1,1)}}}const title=cells.length>1&&/^\d+[.)、]?$/.test(cells[0])?cells.slice(1).join(' — '):cells.join(' — ');return {title,heading,duration,page_start:pageStart,page_end:pageEnd}}).filter(x=>x?.title)}
+const importColumnRoles=[
+ {value:'ignore',label:'نادیده گرفتن'},
+ {value:'title',label:'عنوان مبحث'},
+ {value:'page_start',label:'صفحه شروع'},
+ {value:'page_end',label:'صفحه پایان'},
+ {value:'duration',label:'مدت‌زمان'},
+ {value:'lesson_number',label:'شماره درس / ردیف'}
+];
+function importCells(line,delimiter){return String(line||'').split(delimiter).map(x=>x.trim().replace(/^["']|["']$/g,''))}
+function importHeaderRole(value){
+ const v=String(value||'').trim().toLowerCase().replace(/\s+/g,' ');
+ if(/^(عنوان|نام درس|نام مبحث|مبحث|درس|فصل|topic|title|lesson|chapter)$/.test(v))return 'title';
+ if(/^(صفحه شروع|از صفحه|شروع صفحه|صفحه آغاز|page start|start page|from page|page from|صفحه)$/.test(v))return 'page_start';
+ if(/^(صفحه پایان|تا صفحه|پایان صفحه|page end|end page|to page|page to)$/.test(v))return 'page_end';
+ if(/^(مدت|مدت زمان|مدت‌زمان|زمان|طول ویدئو|مدت ویدئو|duration|time|length)$/.test(v))return 'duration';
+ if(/^(شماره درس|شماره|ردیف|شماره جلسه|lesson number|number|index|no\.?)$/.test(v))return 'lesson_number';
+ return 'ignore';
+}
+function inspectImportTable(raw){
+ const lines=String(raw||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ const candidates=['|','\t','; ',','];let delimiter='|',best=0;
+ for(const d of candidates){const counts=lines.slice(0,12).filter(x=>!x.startsWith('#')).map(x=>importCells(x,d).length-1),score=counts.filter(x=>x>0).length*(counts.length?counts.reduce((a,b)=>a+b,0)/counts.length:0);if(score>best){best=score;delimiter=d}}
+ if(best===0)return null;
+ const rows=lines.map((line,index)=>({line,index,heading:line.startsWith('#'),cells:line.startsWith('#')?[]:importCells(line,delimiter)}));
+ const headerIndex=rows.findIndex(row=>row.cells.length>1&&row.cells.some(cell=>importHeaderRole(cell)!=='ignore'));
+ const width=Math.max(0,...rows.map(row=>row.cells.length));
+ if(width<2)return null;
+ const mapping=Array.from({length:width},(_,i)=>({column:i,role:headerIndex>=0?importHeaderRole(rows[headerIndex].cells[i]):(i===0?'title':'ignore')}));
+ return {delimiter,rows,width,headerIndex,mapping,hasHeader:headerIndex>=0};
+}
+function parseMappedImportRows(raw,table,mapping){
+ if(!table)return parseImportRows(raw);
+ const roles=Object.fromEntries(mapping.map(x=>[x.column,x.role]));
+ if(!Object.values(roles).includes('title'))return [];
+ const output=[];
+ for(const row of table.rows){
+  if(row.heading){const title=row.line.replace(/^#+\s*/,'').trim();if(title)output.push({title,heading:true,duration:null,page_start:null,page_end:null});continue}
+  if(row.index===table.headerIndex)continue;
+  const cells=importCells(row.line,table.delimiter),get=role=>{const i=mapping.find(x=>x.role===role)?.column;return i===undefined?'':cells[i]||''};
+  const title=String(get('title')).replace(/^\d+[.)、]\s*/,'').trim();if(!title)continue;
+  const number=value=>{const v=String(value||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).match(/\d+/);return v?Number(v[0]):null};
+  const durationText=String(get('duration')).trim();let duration=null;
+  if(durationText){const m=durationText.match(/^(?:(\d{1,2}):)?(\d{1,2}):(\d{2})$/);duration=m?(m[1]?Number(m[1])*60:0)+Number(m[2])+Math.ceil(Number(m[3])/60):number(durationText)}
+  output.push({title,heading:false,duration,page_start:number(get('page_start')),page_end:number(get('page_end'))});
+ }
+ return output;
+}
 async function openTopicImport(pathId){
- $('#modal').innerHTML='<div class="modalbg"><div class="modalbox import-modal"><div class="modalhead"><h3>واردکردن فهرست آموزشی</h3><button type="button" class="btn" id="close-import">×</button></div><p class="muted">فایل Word، Excel، CSV، PDF، متن یا تصویر را انتخاب کن. قبل از ثبت، پیش‌نمایش را بررسی و اصلاح کن.</p><label>انتخاب فایل<input id="learning-import-file" type="file" accept=".docx,.xlsx,.xls,.csv,.tsv,.txt,.pdf,image/*"></label><small id="import-status" class="muted" aria-live="polite">پس از انتخاب فایل، پیش‌نمایش قابل ویرایش نمایش داده می‌شود.</small><label>پیش‌نمایش و اصلاح فهرست<textarea id="learning-import-preview" rows="12" placeholder="# فصل اول\nمقدمه | ۱\nمفاهیم پایه | ۵ | ۱۲\n# فصل دوم\nعنوان مبحث | ۲۳"></textarea></label><small class="muted">هر خط یک مبحث است. برای فصل یا بخش، ابتدای خط # بگذار. قالب کتاب: عنوان | صفحه شروع | صفحه پایان (صفحه پایان اختیاری). زمان هم اختیاری است.</small><div class="modalactions"><button type="button" class="btn" id="cancel-import">انصراف</button><button type="button" class="primary" id="confirm-import" disabled>ثبت فهرست در مسیر</button></div></div></div>';
- const close=()=>$('#modal').innerHTML='';$('#close-import').onclick=$('#cancel-import').onclick=close;const input=$('#learning-import-file'),preview=$('#learning-import-preview'),status=$('#import-status'),confirm=$('#confirm-import');
- input.onchange=async()=>{const f=input.files?.[0];if(!f)return;status.textContent='در حال استخراج محتوا…';confirm.disabled=true;try{preview.value=normalizeImportLines(await readLearningFile(f));status.textContent=parseImportRows(preview.value).length+' ردیف شناسایی شد؛ پیش از ثبت بررسی کن.';confirm.disabled=!preview.value.trim()}catch(e){status.textContent=e.message||'خواندن فایل ناموفق بود.'}};
- preview.oninput=()=>{confirm.disabled=!preview.value.trim();status.textContent=parseImportRows(preview.value).length+' ردیف قابل شناسایی است.'};
- confirm.onclick=async()=>{const rows=parseImportRows(preview.value);if(!rows.length)return;confirm.disabled=true;confirm.textContent='در حال ثبت…';try{let parentId=null,order=Math.max(0,...S.topics.filter(t=>t.path_id===pathId).map(t=>Number(t.order_index)||0)),count=0;for(const row of rows){const payload={user_id:S.user.id,path_id:pathId,title:row.title,description:null,parent_topic_id:null,order_index:++order,duration_minutes:row.duration,page_start:row.page_start,page_end:row.page_end,status:'todo'};if(row.heading){const {data,error}=await db.from('learning_topics').insert(payload).select('*').single();if(error)throw error;S.topics.push(data);parentId=data.id}else{payload.parent_topic_id=parentId;const {data,error}=await db.from('learning_topics').insert(payload).select('*').single();if(error)throw error;S.topics.push(data)}count++}persistPlannerCache();close();await showTopics(pathId);toast(count+' ردیف به مسیر اضافه شد.')}catch(e){confirm.disabled=false;confirm.textContent='ثبت فهرست در مسیر';toast(e.message||'ثبت فهرست کامل نشد. موارد ثبت‌شده حفظ شده‌اند.')}};
+ $('#modal').innerHTML='<div class="modalbg"><div class="modalbox import-modal"><div class="modalhead"><h3>واردکردن فهرست آموزشی</h3><button type="button" class="btn" id="close-import">×</button></div><p class="muted">فایل Word، Excel، CSV، PDF، متن یا تصویر را انتخاب کن. قبل از ثبت، ستون‌ها را بررسی کن تا شماره درس، صفحه و زمان با هم اشتباه نشوند.</p><label>انتخاب فایل<input id="learning-import-file" type="file" accept=".docx,.xlsx,.xls,.csv,.tsv,.txt,.pdf,image/*"></label><small id="import-status" class="muted" aria-live="polite">پس از انتخاب فایل، پیش‌نمایش و تنظیم ستون‌ها نمایش داده می‌شود.</small><div id="import-mapping"></div><label>پیش‌نمایش و اصلاح فهرست<textarea id="learning-import-preview" rows="12" placeholder="# فصل اول\nعنوان مبحث | صفحه شروع | صفحه پایان | مدت‌زمان\nمفاهیم پایه | ۵ | ۱۲ | 12:30"></textarea></label><small class="muted">هر خط یک مبحث است. برای فصل یا بخش، ابتدای خط # بگذار. اگر فایل ستون‌بندی مشخصی نداشته باشد، ستون‌های عددی را خودت به صفحه یا زمان اختصاص بده؛ پلنر حدس قطعی نمی‌زند.</small><div class="modalactions"><button type="button" class="btn" id="cancel-import">انصراف</button><button type="button" class="primary" id="confirm-import" disabled>ثبت فهرست در مسیر</button></div></div></div>';
+ const close=()=>$('#modal').innerHTML='';$('#close-import').onclick=$('#cancel-import').onclick=close;
+ const input=$('#learning-import-file'),preview=$('#learning-import-preview'),status=$('#import-status'),confirm=$('#confirm-import'),mappingBox=$('#import-mapping');
+ let table=null,mapping=[];
+ const rowsNow=()=>table?parseMappedImportRows(preview.value,table,mapping):parseImportRows(preview.value);
+ const updateStatus=()=>{const count=rowsNow().length;status.textContent=count+' ردیف قابل شناسایی است؛ پیش از ثبت، پیش‌نمایش را بررسی کن.';confirm.disabled=count===0||(table&&!mapping.some(x=>x.role==='title'))};
+ const drawMapping=()=>{
+  if(!table){mappingBox.innerHTML='';return}
+  mappingBox.innerHTML='<section class="panel import-mapping-panel"><b>تطبیق ستون‌های فایل</b><p class="muted">'+(table.hasHeader?'نام ستون‌ها بررسی شد؛ در صورت نیاز نقش هر ستون را تغییر بده.':'ردیف عنوان ستون پیدا نشد؛ نقش ستون‌ها را دستی تعیین کن. شماره‌های مبهم عمداً به‌عنوان صفحه یا زمان انتخاب نشده‌اند.')+'</p><div class="import-mapping-grid">'+mapping.map(item=>'<label>ستون '+(item.column+1)+(table.hasHeader&&table.rows[table.headerIndex]?.cells[item.column]?' · '+esc(table.rows[table.headerIndex].cells[item.column]):'')+'<select data-import-column="'+item.column+'">'+importColumnRoles.map(role=>'<option value="'+role.value+'" '+(item.role===role.value?'selected':'')+'>'+role.label+'</option>').join('')+'</select></label>').join('')+'</div></section>';
+  mappingBox.querySelectorAll('[data-import-column]').forEach(select=>select.onchange=()=>{const col=Number(select.dataset.importColumn);mapping=mapping.map(item=>item.column===col?{...item,role:select.value}:item);if(select.value!=='ignore'&&select.value!=='lesson_number')mapping=mapping.map(item=>item.column!==col&&item.role===select.value?{...item,role:'ignore'}:item);updateStatus()});
+ };
+ input.onchange=async()=>{const f=input.files?.[0];if(!f)return;status.textContent='در حال استخراج محتوا…';confirm.disabled=true;try{preview.value=normalizeImportLines(await readLearningFile(f));table=inspectImportTable(preview.value);mapping=table?table.mapping:[];drawMapping();updateStatus()}catch(e){status.textContent=e.message||'خواندن فایل ناموفق بود.'}};
+ preview.oninput=()=>{table=inspectImportTable(preview.value);mapping=table?table.mapping:[];drawMapping();updateStatus()};
+ confirm.onclick=async()=>{const rows=rowsNow();if(!rows.length)return;confirm.disabled=true;confirm.textContent='در حال ثبت…';try{let parentId=null,order=Math.max(0,...S.topics.filter(t=>t.path_id===pathId).map(t=>Number(t.order_index)||0)),count=0;for(const row of rows){const payload={user_id:S.user.id,path_id:pathId,title:row.title,description:null,parent_topic_id:null,order_index:++order,duration_minutes:row.duration,page_start:row.page_start,page_end:row.page_end,status:'todo'};if(row.heading){const {data,error}=await db.from('learning_topics').insert(payload).select('*').single();if(error)throw error;S.topics.push(data);parentId=data.id}else{payload.parent_topic_id=parentId;const {data,error}=await db.from('learning_topics').insert(payload).select('*').single();if(error)throw error;S.topics.push(data)}count++}persistPlannerCache();close();await showTopics(pathId);toast(count+' ردیف به مسیر اضافه شد.')}catch(e){confirm.disabled=false;confirm.textContent='ثبت فهرست در مسیر';toast(e.message||'ثبت فهرست کامل نشد. موارد ثبت‌شده حفظ شده‌اند.')}};
 }
 
 async function showTopics(id){
