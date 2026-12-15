@@ -6,7 +6,7 @@ A Persian-first responsive planner PWA. Static frontend with Supabase Auth and P
 
 - Email sign-in and sign-up
 - Daily tasks with due dates, priorities, completion, and delete
-- Learning paths, topics, resource links, progress tracking, and workload-based study-session generation
+- Learning paths, topics, resource links, progress tracking, editable file-based syllabus import (DOCX, XLSX/XLS, CSV/TSV, TXT, text PDFs, and image OCR), and workload-based study-session generation
 - Goals, projects, habits, notes, calendar task deadlines, focus timer, and daily journal
 - Theme, accent color, brightness, and JSON data export
 - Installable PWA shell
@@ -30,7 +30,7 @@ The frontend uses the Supabase project URL and a publishable key configured in `
 
 ## Not yet implemented
 
-- File and video upload UI
+- Video upload UI
 - Automated learning-news discovery and push notifications
 - AI-generated study plans (the current schedule generator is deterministic and based on topic duration and daily study minutes)
 - Offline write queue and conflict resolution
