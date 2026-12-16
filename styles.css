@@ -257,3 +257,5 @@
 .import-mapping-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
 .import-mapping-grid label{margin:0!important;font-size:12px;color:var(--muted)}
 .import-mapping-grid select{display:block;width:100%;margin-top:6px;min-width:0}
+
+.calendar-agenda .row{align-items:flex-start;gap:12px}.calendar-agenda .row .actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.calendar-agenda .tag{font-size:11px;white-space:normal;line-height:1.6}.study-session-entry{border-inline-start:2px solid #c08ae8;padding-inline-start:10px}
