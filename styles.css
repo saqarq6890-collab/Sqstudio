@@ -47,6 +47,8 @@
 .day-dots{height:6px;display:flex;gap:3px;align-items:center}
 .event-dot,.task-dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--accent)}
 .task-dot{background:#7d9a83}
+.study-dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:#c08ae8}
+.calendar-day.selected .study-dot{background:#fff}
 .calendar-day.selected .event-dot,.calendar-day.selected .task-dot{background:#fff}
 .calendar-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:calc(10px * var(--font-scale,1))}
 .calendar-legend span{display:flex;align-items:center;gap:6px}
